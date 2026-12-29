@@ -146,10 +146,10 @@ $input = Factory::getApplication()->input;
 						?>
 					</td>
 					<td>
-						<?php echo $row->plugin; ?>
+						<?php echo htmlspecialchars($row->plugin, ENT_QUOTES, 'UTF-8'); ?>
 					</td>
 					<td class="center">
-						<?php echo $row->client; ?>
+						<?php echo htmlspecialchars($row->client, ENT_QUOTES, 'UTF-8'); ?>
 					</td>
 					<td class="center">
 						<?php echo $row->savedquery; ?>

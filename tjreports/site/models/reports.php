@@ -592,6 +592,22 @@ class TjreportsModelReports extends ListModel
 			$colToshow = $this->defaultColToShow;
 		}
 
+		// Never show PII columns to a user without the PII permission, whatever source the column list came from
+		if (!$this->piiPermission && !empty($this->piiColumns) && !empty($colToshow))
+		{
+			$colArr = (array) $colToshow;
+
+			foreach ($colArr as $cKey => $cVal)
+			{
+				if ((is_string($cVal) && in_array($cVal, $this->piiColumns, true)) || in_array($cKey, $this->piiColumns, true))
+				{
+					unset($colArr[$cKey]);
+				}
+			}
+
+			$colToshow = $colArr;
+		}
+
 		$this->setState('colToshow', $colToshow);
 
 		$filters = $input->get('filters', array(), 'ARRAY');
@@ -1016,7 +1032,7 @@ class TjreportsModelReports extends ListModel
 		if ($clients)
 		{
 			$clients = explode(",", $clients);
-			$clients = "'" . implode("','", $clients) . "'";
+			$clients = implode(',', array_map(array($db, 'quote'), $clients));
 		}
 
 		$query->select('r.title as text, r.id as value');

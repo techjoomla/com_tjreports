@@ -107,7 +107,10 @@ class  TjreportsModelReport extends AdminModel
 		$tjrTable->load(array('id' => &$pks));
 		$data = $tjrTable;
 
-		if ($tjrTable->userid == Factory::getUser()->id)
+		$user = Factory::getUser();
+
+		// Only a logged-in user may delete, only a saved query (not a default report), and only its own owner
+		if ($user->id && $tjrTable->id && $tjrTable->default == 0 && $tjrTable->userid == $user->id)
 		{
 			$tjrTable->delete($pks);
 

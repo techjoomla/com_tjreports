@@ -14,6 +14,8 @@
 defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Controller\AdminController;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Session\Session;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Filter\OutputFilter;
 use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -44,11 +46,30 @@ class TjreportsControllerReports extends AdminController
 			$post			= $input->post->getArray();
 			$current_user 	= Factory::getUser()->id;
 
+			// The request must carry a valid token and come from a logged-in user
+			if (!Session::checkToken())
+			{
+				throw new Exception(Text::_('JINVALID_TOKEN'), 403);
+			}
+
+			if (Factory::getUser()->guest)
+			{
+				throw new Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+			}
+
 			if (empty($post))
 			{
 				throw new Exception('Post data cannot be empty.');
 
 				return;
+			}
+
+			// A query may be saved only for a report the user is allowed to view
+			$parentReportId = (int) (isset($post['reportId']) ? $post['reportId'] : 0);
+
+			if ($parentReportId && !Factory::getUser()->authorise('core.view', 'com_tjreports.tjreport.' . $parentReportId))
+			{
+				throw new Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 			}
 
 			$queryName 	= $db->escape($input->get('queryName'));
@@ -122,6 +143,17 @@ class TjreportsControllerReports extends AdminController
 			$db        		= Factory::getDBO();
 			$input 			= $app->input;
 			$queryId = $input->get('queryId', 0, 'INT');
+
+			// The request must carry a valid token and come from a logged-in user
+			if (!Session::checkToken())
+			{
+				throw new Exception(Text::_('JINVALID_TOKEN'), 403);
+			}
+
+			if (Factory::getUser()->guest)
+			{
+				throw new Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+			}
 
 			BaseDatabaseModel::addIncludePath(JPATH_SITE . '/components/com_tjreports/models');
 			$model = BaseDatabaseModel::getInstance('Report', 'TjreportsModel');

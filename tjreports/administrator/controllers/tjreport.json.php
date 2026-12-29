@@ -12,6 +12,8 @@ defined('_JEXEC') or die;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Response\JsonResponse;
+use Joomla\CMS\Session\Session;
+use Joomla\CMS\Language\Text;
 
 /**
  * tjreport Controller
@@ -44,6 +46,12 @@ class TjreportsControllerTjreport extends FormController
 			$app     = Factory::getApplication();
 			$jinput  = $app->input;
 			$jform   = $jinput->post->get('jform', array(), 'ARRAY');
+
+			if (!Session::checkToken())
+			{
+				throw new Exception(Text::_('JINVALID_TOKEN'), 403);
+			}
+
 			$client = $jform['client'];
 			$userid = isset($jform['userid']) ? $jform['userid'] : 0;
 			$id     = $jform['id'];
@@ -72,6 +80,12 @@ class TjreportsControllerTjreport extends FormController
 			$app     = Factory::getApplication();
 			$jinput  = $app->input;
 			$jform   = $jinput->post->get('jform', array(), 'ARRAY');
+
+			if (!Session::checkToken())
+			{
+				throw new Exception(Text::_('JINVALID_TOKEN'), 403);
+			}
+
 			$plugin = $parent = null;
 			$default = $jinput->get('default', 0, 'INT');
 

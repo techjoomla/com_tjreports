@@ -91,7 +91,7 @@ class ReportsViewBase extends HtmlView
 
 		$this->reportData = $this->model->getReportNameById($this->reportId);
 		$this->pluginName = $this->reportData->plugin;
-		$this->client     = $input->get('client', '', 'STRING');
+		$this->client     = $input->get('client', '', 'CMD');
 		$this->queryId    = $input->get('queryId', 0, 'INT');
 
 		JLoader::register('TjreportsHelper', JPATH_ADMINISTRATOR . '/components/com_tjreports/helpers/tjreports.php');
@@ -114,7 +114,11 @@ class ReportsViewBase extends HtmlView
 
 		if ($this->reportId)
 		{
-			$allow_permission = $user->authorise('core.view', 'com_tjreports.tjreport.' . $this->reportId);
+			// A saved query has no ACL asset of its own, so check the default/parent report it belongs to
+			$permReportId = (isset($this->reportData->default) && $this->reportData->default == 0 && $this->reportData->parent)
+				? $this->reportData->parent : $this->reportId;
+
+			$allow_permission = $user->authorise('core.view', 'com_tjreports.tjreport.' . $permReportId);
 
 			if (!$allow_permission)
 			{
